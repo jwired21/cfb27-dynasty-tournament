@@ -2,45 +2,41 @@
 
 World Cup–style warmup tournament for a College Football 27 Dynasty with friends.
 
-This is the **Grok Build** home for the app you originally built in **OpenAI Codex**.
+**Clean rebuild** from the Codex product spec (not a copy-paste of the Codex HTML). Logic and UI were rewritten as a Grok-native single file.
 
 ## Quick start
 
 ```bash
 cd ~/Documents/Grok/cfb27-dynasty-tournament
-open src/index.html          # use in browser
-grok                        # edit / improve with Grok Build
+open src/index.html   # play in browser
+grok                  # iterate with Grok Build
 ```
 
-Or start Grok with a first task:
+## Features
 
-```bash
-cd ~/Documents/Grok/cfb27-dynasty-tournament
-grok "Read AGENTS.md and src/index.html. Summarize what works and what could improve."
-```
+- Power Four vs Rest of FBS pools → side knockouts → **Dynasty Cup Final**
+- Same-conference or mixed pools (mixed works on **both** sides)
+- Force rivalries + rivalry game titles (e.g. Iron Bowl)
+- Balanced controllers and home/away across players
+- User records: overall + home/away W-L
+- Championship controllers from top two user records
+- Bracket list vs full **bracket board** view
+- Solo vs computer mode
+- Editable hero blurb
+- ESPN-style dark dashboard UI
+- 2026 FBS data; Notre Dame on Power Four side
 
 ## Layout
 
 | Path | Purpose |
 |------|---------|
-| `src/index.html` | **Live app** — edit this |
-| `reference/codex-cfb27-dynasty-tournament.html` | Frozen Codex snapshot (don’t edit) |
-| `reference/recreation-prompt.txt` | Spec Codex wrote for rebuilding from scratch |
-| `AGENTS.md` | Project rules for Grok (and compatible agents) |
+| `src/index.html` | **Live Grok rebuild** — edit this |
+| `reference/codex-cfb27-dynasty-tournament.html` | Frozen Codex snapshot |
+| `reference/recreation-prompt.txt` | Original rebuild spec |
+| `reference/post-prompt-features.md` | Features added after that prompt |
+| `AGENTS.md` | Project rules for agents |
 
-## Origin (Codex)
+## Origin
 
 - Codex session: **Build round robin playoff app**
-- Codex output: `~/Documents/Codex/2026-06-22/i-w/outputs/cfb27-dynasty-tournament.html`
-- Players: Jonathon, Jason, Jeremy
-- Format: Power Four vs Rest of FBS pools → knockout bracket
-
-## Typical Grok prompts
-
-```
-Fix home/away balance so each player gets similar H/A games.
-Add solo mode: me vs computer controllers.
-When Force Rivalries is on, show rivalry name on every rivalry game card.
-Refactor index.html into clearer sections without changing behavior.
-Rebuild from reference/recreation-prompt.txt into a cleaner Grok version.
-```
+- Original file: `~/Documents/Codex/2026-06-22/i-w/outputs/cfb27-dynasty-tournament.html`
