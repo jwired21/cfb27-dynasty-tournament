@@ -1,0 +1,1673 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>College Football 27 Dynasty Tournament</title>
+  <style>
+    :root {
+      --ink: #111820;
+      --muted: #64748b;
+      --line: #d6dde7;
+      --field: #eef2f6;
+      --accent: #d71920;
+      --accent-dark: #a70f15;
+      --accent-2: #0f172a;
+      --gold: #c9952e;
+      --score: #05070a;
+      --white: #fff;
+      --shadow: 0 14px 34px rgba(15, 23, 42, .14);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        linear-gradient(180deg, rgba(5,7,10,.07), transparent 260px),
+        radial-gradient(circle at 16% 0, rgba(215,25,32,.12), transparent 26rem),
+        var(--field);
+    }
+
+    button, input, select {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      border-radius: 4px;
+      background: var(--accent);
+      color: white;
+      padding: .7rem .95rem;
+      font-weight: 900;
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: .02em;
+      box-shadow: 0 5px 0 var(--accent-dark);
+    }
+
+    button.secondary {
+      background: white;
+      color: var(--ink);
+      border: 1px solid var(--line);
+      box-shadow: none;
+    }
+
+    button.small {
+      padding: .45rem .6rem;
+      font-size: .82rem;
+    }
+
+    input, select {
+      width: 100%;
+      border: 1px solid #b8c4d2;
+      border-radius: 4px;
+      padding: .62rem .7rem;
+      background: white;
+      color: var(--ink);
+      font-weight: 800;
+    }
+
+    label {
+      display: grid;
+      gap: .32rem;
+      font-size: .78rem;
+      font-weight: 800;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .04em;
+    }
+
+    header {
+      padding: 0;
+      background:
+        linear-gradient(135deg, rgba(215,25,32,.92), rgba(215,25,32,.15) 26%, transparent 45%),
+        linear-gradient(90deg, #05070a, #101820 70%, #192433);
+      color: white;
+      border-bottom: 4px solid var(--accent);
+      box-shadow: 0 10px 28px rgba(5, 7, 10, .24);
+    }
+
+    .topline {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      padding: .55rem clamp(1rem, 4vw, 3rem);
+      border-bottom: 1px solid rgba(255,255,255,.12);
+      background: rgba(5,7,10,.38);
+      font-size: .76rem;
+      font-weight: 950;
+      text-transform: uppercase;
+      letter-spacing: .12em;
+      color: rgba(255,255,255,.82);
+    }
+
+    .brand-chip {
+      display: inline-grid;
+      place-items: center;
+      min-width: 3.4rem;
+      padding: .22rem .4rem;
+      background: var(--accent);
+      color: white;
+      letter-spacing: .02em;
+    }
+
+    .hero {
+      padding: 1.55rem clamp(1rem, 4vw, 3rem) 1.4rem;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: clamp(1.8rem, 3vw, 3rem);
+      letter-spacing: -.01em;
+      text-transform: uppercase;
+      line-height: .98;
+    }
+
+    header p {
+      margin: .55rem 0 0;
+      max-width: 850px;
+      color: rgba(255,255,255,.78);
+      line-height: 1.45;
+    }
+
+    main {
+      max-width: 1500px;
+      margin: 0 auto;
+      padding: 1rem clamp(1rem, 3vw, 2rem) 2.5rem;
+    }
+
+    .toolbar {
+      display: grid;
+      gap: .85rem;
+      grid-template-columns: repeat(12, 1fr);
+      align-items: end;
+      background:
+        linear-gradient(180deg, #ffffff, #f8fafc);
+      border: 1px solid #cbd5e1;
+      border-top: 5px solid var(--score);
+      border-radius: 6px;
+      padding: 1rem;
+      box-shadow: var(--shadow);
+      position: sticky;
+      top: 0;
+      z-index: 5;
+    }
+
+    .toolbar::before {
+      content: "Tournament Control Desk";
+      grid-column: 1 / -1;
+      margin: -.15rem 0 .15rem;
+      color: var(--score);
+      font-size: .78rem;
+      font-weight: 950;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    .toolbar label { grid-column: span 2; }
+    .toolbar .wide { grid-column: span 3; }
+    .toolbar .actions {
+      grid-column: span 3;
+      display: flex;
+      gap: .5rem;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+    }
+
+    .toggle-label {
+      grid-column: span 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: .75rem;
+      min-height: 2.75rem;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      padding: .55rem .7rem;
+      background: #f8fafc;
+      color: var(--ink);
+      text-transform: none;
+      letter-spacing: 0;
+      font-size: .9rem;
+    }
+
+    .toggle-label input {
+      width: 2.75rem;
+      height: 1.45rem;
+      appearance: none;
+      border: 0;
+      border-radius: 999px;
+      background: #c8d2dd;
+      padding: .15rem;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .toggle-label input::after {
+      content: "";
+      position: absolute;
+      width: 1.15rem;
+      height: 1.15rem;
+      border-radius: 999px;
+      background: white;
+      left: .15rem;
+      top: .15rem;
+      transition: transform .18s ease;
+      box-shadow: 0 1px 4px rgba(23, 33, 43, .22);
+    }
+
+    .toggle-label input:checked {
+      background: var(--accent);
+    }
+
+    .toggle-label input:checked::after {
+      transform: translateX(1.3rem);
+    }
+
+    .note {
+      margin: .9rem 0 1.2rem;
+      color: white;
+      font-size: .92rem;
+      font-weight: 800;
+      line-height: 1.45;
+      background: var(--score);
+      border-left: 5px solid var(--accent);
+      border-radius: 4px;
+      padding: .85rem 1rem;
+      box-shadow: 0 10px 24px rgba(15,23,42,.12);
+    }
+
+    .dashboard {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(320px, .42fr);
+      gap: 1rem;
+      align-items: start;
+    }
+
+    .dashboard.board-mode {
+      grid-template-columns: 1fr;
+    }
+
+    .dashboard.board-mode aside {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(280px, 1fr));
+      gap: 1rem;
+    }
+
+    .dashboard.board-mode .bracket-panel {
+      grid-column: 1 / -1;
+    }
+
+    .side {
+      margin-bottom: 1rem;
+    }
+
+    .side-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 1rem;
+      margin: 1.25rem 0 .75rem;
+      padding: .7rem .85rem;
+      background: var(--score);
+      color: white;
+      border-left: 5px solid var(--accent);
+      border-radius: 4px;
+    }
+
+    .side-title h2, .panel h2 {
+      margin: 0;
+      font-size: 1.15rem;
+      text-transform: uppercase;
+      letter-spacing: .02em;
+    }
+
+    .side-title span {
+      color: rgba(255,255,255,.72);
+      font-size: .9rem;
+      font-weight: 800;
+    }
+
+    .pools {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: .85rem;
+    }
+
+    .card, .panel {
+      background: white;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      box-shadow: 0 8px 22px rgba(23, 33, 43, .08);
+    }
+
+    .card {
+      overflow: hidden;
+      border-top: 4px solid var(--accent-2);
+    }
+
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: .7rem;
+      padding: .78rem .9rem;
+      background: linear-gradient(180deg, #f8fafc, #eef2f6);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .card-head strong {
+      font-size: 1rem;
+      text-transform: uppercase;
+      letter-spacing: .03em;
+    }
+
+    .badge {
+      border-radius: 999px;
+      padding: .25rem .5rem;
+      background: #111820;
+      color: white;
+      font-weight: 800;
+      font-size: .74rem;
+      white-space: nowrap;
+    }
+
+    .team-list {
+      padding: .75rem .85rem .35rem;
+      display: grid;
+      gap: .45rem;
+    }
+
+    .team {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: .5rem;
+      align-items: center;
+      padding: .45rem .55rem;
+      border-radius: 4px;
+      background: #f1f5f9;
+      border-left: 4px solid transparent;
+    }
+
+    .team:first-child {
+      border-left-color: var(--accent);
+      background: #fff;
+    }
+
+    .team small {
+      color: var(--muted);
+      font-weight: 750;
+    }
+
+    .matches {
+      border-top: 1px solid var(--line);
+      padding: .75rem .85rem .85rem;
+      display: grid;
+      gap: .55rem;
+    }
+
+    .match {
+      display: grid;
+      gap: .45rem;
+      padding: .55rem;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      background: white;
+    }
+
+    .match.rivalry {
+      border-color: rgba(201,149,46,.75);
+      background: rgba(201,149,46,.08);
+    }
+
+    .match-title {
+      color: var(--muted);
+      font-size: .76rem;
+      font-weight: 850;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+    }
+
+    .match-title.rivalry-title {
+      color: #8a5d13;
+      font-weight: 950;
+    }
+
+    .match-row {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: .45rem;
+      align-items: center;
+      font-size: .9rem;
+    }
+
+    .match-row span:nth-child(2) {
+      color: var(--muted);
+      font-weight: 900;
+    }
+
+    .winner-buttons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: .4rem;
+    }
+
+    .winner-buttons button {
+      white-space: normal;
+      text-align: left;
+      background: white;
+      color: var(--ink);
+      border: 1px solid var(--line);
+      font-weight: 700;
+      box-shadow: none;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+
+    .winner-buttons button.selected {
+      background: #fef2f2;
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .winner-buttons button:disabled {
+      cursor: not-allowed;
+      opacity: .55;
+      background: #eef2f6;
+    }
+
+    .panel {
+      padding: 1rem;
+      position: sticky;
+      top: 6.7rem;
+      border-top: 4px solid var(--accent);
+    }
+
+    .panel h2 {
+      padding-bottom: .55rem;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .panel + .panel {
+      margin-top: 1rem;
+    }
+
+    .standings, .bracket {
+      display: grid;
+      gap: .55rem;
+      margin-top: .75rem;
+    }
+
+    .standing-row, .bracket-row {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: .55rem;
+      align-items: center;
+      padding: .5rem .55rem;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      background: #fbfcfe;
+      font-size: .88rem;
+    }
+
+    .user-record-row {
+      grid-template-columns: auto 1fr auto auto auto;
+    }
+
+    .record-split {
+      min-width: 4.5rem;
+      text-align: right;
+      color: var(--ink);
+      font-weight: 900;
+    }
+
+    .record-split small {
+      display: block;
+      color: var(--muted);
+      font-size: .66rem;
+      font-weight: 950;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+
+    .bracket-round {
+      display: grid;
+      gap: .55rem;
+      padding-top: .45rem;
+    }
+
+    .round-title {
+      margin: .4rem 0 0;
+      color: var(--muted);
+      font-size: .78rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+    }
+
+    .bracket-game {
+      display: grid;
+      gap: .5rem;
+      padding: .6rem;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: #fbfcfe;
+    }
+
+    .bracket-team {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: .55rem;
+      align-items: center;
+      font-size: .88rem;
+    }
+
+    .bracket-team small {
+      color: var(--muted);
+      font-weight: 750;
+    }
+
+    .bye {
+      border-color: rgba(201,149,46,.45);
+      background: rgba(201,149,46,.08);
+    }
+
+    .panel.bracket-panel.board-mode {
+      grid-column: 1 / -1;
+      position: static;
+    }
+
+    .bracket.board {
+      display: block;
+      overflow-x: auto;
+      padding: .75rem .25rem 1rem;
+      background:
+        linear-gradient(90deg, rgba(15,23,42,.05) 1px, transparent 1px),
+        #eef2f6;
+      background-size: 26px 26px;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+    }
+
+    .bracket.board::before {
+      content: "Scroll horizontally to see the full bracket";
+      display: block;
+      margin: 0 0 .7rem .25rem;
+      color: var(--muted);
+      font-size: .82rem;
+      font-weight: 800;
+    }
+
+    .bracket-board {
+      display: flex;
+      align-items: stretch;
+      gap: 1.15rem;
+      min-width: max-content;
+    }
+
+    .bracket-column {
+      width: 310px;
+      display: grid;
+      grid-template-rows: auto 1fr;
+      gap: .8rem;
+    }
+
+    .bracket-column-games {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-around;
+      gap: 1.25rem;
+      min-height: 100%;
+      position: relative;
+    }
+
+    .bracket-card-wrap {
+      position: relative;
+    }
+
+    .bracket-card-wrap::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      right: -1.15rem;
+      width: 1.15rem;
+      border-top: 2px solid #b8c5d2;
+    }
+
+    .bracket-column:last-child .bracket-card-wrap::after {
+      display: none;
+    }
+
+    .bracket.board .bracket-game {
+      min-height: 125px;
+      background: white;
+      box-shadow: 0 5px 14px rgba(23, 33, 43, .11);
+      border-top: 3px solid var(--accent-2);
+    }
+
+    .bracket.board .winner-buttons button {
+      font-size: .78rem;
+      padding: .42rem .5rem;
+    }
+
+    .bracket.board .round-title {
+      margin: 0;
+      text-align: center;
+      color: var(--ink);
+    }
+
+    .seed {
+      width: 1.6rem;
+      height: 1.6rem;
+      display: grid;
+      place-items: center;
+      border-radius: 999px;
+      background: var(--score);
+      color: white;
+      font-weight: 900;
+      font-size: .75rem;
+    }
+
+    .empty {
+      border: 1px dashed #b8c5d2;
+      border-radius: 8px;
+      padding: 1.3rem;
+      background: rgba(255,255,255,.7);
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .source {
+      margin-top: 1rem;
+      font-size: .78rem;
+      color: var(--muted);
+      line-height: 1.4;
+      padding-top: .75rem;
+      border-top: 1px solid var(--line);
+    }
+
+    @media (max-width: 980px) {
+      .topline { flex-wrap: wrap; }
+      .toolbar label, .toolbar .wide, .toolbar .actions, .toggle-label { grid-column: span 6; }
+      .dashboard { grid-template-columns: 1fr; }
+      .dashboard.board-mode aside { grid-template-columns: 1fr; }
+      .panel { position: static; }
+    }
+
+    @media (max-width: 640px) {
+      .topline { align-items: flex-start; flex-direction: column; gap: .45rem; }
+      .toolbar { position: static; grid-template-columns: 1fr; }
+      .toolbar label, .toolbar .wide, .toolbar .actions, .toggle-label { grid-column: auto; }
+      .toolbar .actions { justify-content: stretch; }
+      .toolbar .actions button { flex: 1; }
+      .match-row { grid-template-columns: 1fr; }
+      .match-row span:nth-child(2) { display: none; }
+      .user-record-row { grid-template-columns: auto 1fr; }
+      .record-split { text-align: left; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="topline">
+      <span class="brand-chip">CFB27</span>
+      <span>Dynasty Cup Selection Show</span>
+      <span>Pool Play · Rivalries · Knockout</span>
+    </div>
+    <div class="hero">
+      <h1>CFB 27 Dynasty Cup</h1>
+      <p>Generate a World Cup-style warmup tournament. Pools pull teams from the same conference, split into Power Four and the rest of FBS, then pool winners advance to a knockout bracket.</p>
+    </div>
+  </header>
+
+  <main>
+    <section class="toolbar" aria-label="Tournament controls">
+      <label class="wide">Players
+        <input id="players" value="Jonathon, Jason, Jeremy" />
+      </label>
+      <label>Pools per side
+        <select id="poolsPerSide">
+          <option>2</option>
+          <option selected>4</option>
+          <option>6</option>
+          <option>8</option>
+        </select>
+      </label>
+      <label>Teams per pool
+        <select id="teamsPerPool">
+          <option>2</option>
+          <option>3</option>
+          <option selected>4</option>
+          <option>5</option>
+          <option>6</option>
+        </select>
+      </label>
+      <label>Round robin
+        <select id="rounds">
+          <option selected>Single</option>
+          <option>Double</option>
+        </select>
+      </label>
+      <label>Advance
+        <select id="advance">
+          <option selected>1</option>
+          <option>2</option>
+        </select>
+      </label>
+      <label class="toggle-label">
+        <span>Force rivalries</span>
+        <input id="forceRivalries" type="checkbox" />
+      </label>
+      <label class="toggle-label">
+        <span>Same-conference pools</span>
+        <input id="sameConferencePools" type="checkbox" checked />
+      </label>
+      <label class="toggle-label">
+        <span>Bracket view</span>
+        <input id="bracketView" type="checkbox" />
+      </label>
+      <label class="toggle-label">
+        <span>Solo vs CPU</span>
+        <input id="soloMode" type="checkbox" />
+      </label>
+      <div class="actions">
+        <button id="generate">Generate Cup</button>
+        <button id="clear" class="secondary">Clear Results</button>
+      </div>
+    </section>
+
+    <p class="note" id="summary">Pick a format and generate a tournament. Results save in this browser until you generate again.</p>
+
+    <section class="dashboard" id="dashboard">
+      <div>
+        <div class="side">
+          <div class="side-title">
+            <h2>Power Four Side</h2>
+            <span>ACC, Big 12, Big Ten, SEC, Notre Dame</span>
+          </div>
+          <div id="powerPools" class="pools">
+            <div class="empty">No pools yet.</div>
+          </div>
+        </div>
+
+        <div class="side">
+          <div class="side-title">
+            <h2>Rest of FBS Side</h2>
+            <span>American, CUSA, MAC, Mountain West, Pac-12, Sun Belt, UConn</span>
+          </div>
+          <div id="otherPools" class="pools">
+            <div class="empty">No pools yet.</div>
+          </div>
+        </div>
+      </div>
+
+      <aside>
+        <section class="panel">
+          <h2>User Records</h2>
+          <div id="userRecords" class="standings">
+            <div class="empty">Completed games will update the standings.</div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2>Advancement</h2>
+          <div id="standings" class="standings">
+            <div class="empty">Pool leaders appear here after generation.</div>
+          </div>
+        </section>
+
+        <section class="panel bracket-panel" id="bracketPanel">
+          <h2>Knockout Bracket</h2>
+          <div id="bracket" class="bracket">
+            <div class="empty">Enter pool results to lock in the bracket order.</div>
+          </div>
+          <p class="source">Team and conference setup based on the 2026 NCAA Division I FBS football season page. Rivalry pairings are based on the NCAA college football rivalry games list, filtered to teams available within the selected tournament side.</p>
+        </section>
+      </aside>
+    </section>
+  </main>
+
+  <script>
+    const conferences = {
+      "ACC": ["Boston College", "California", "Clemson", "Duke", "Florida State", "Georgia Tech", "Louisville", "Miami (FL)", "NC State", "North Carolina", "Pittsburgh", "SMU", "Stanford", "Syracuse", "Virginia", "Virginia Tech", "Wake Forest"],
+      "Big Ten": ["Illinois", "Indiana", "Iowa", "Maryland", "Michigan", "Michigan State", "Minnesota", "Nebraska", "Northwestern", "Ohio State", "Oregon", "Penn State", "Purdue", "Rutgers", "UCLA", "USC", "Washington", "Wisconsin"],
+      "Big 12": ["Arizona", "Arizona State", "Baylor", "BYU", "Cincinnati", "Colorado", "Houston", "Iowa State", "Kansas", "Kansas State", "Oklahoma State", "TCU", "Texas Tech", "UCF", "Utah", "West Virginia"],
+      "SEC": ["Alabama", "Arkansas", "Auburn", "Florida", "Georgia", "Kentucky", "LSU", "Mississippi State", "Missouri", "Oklahoma", "Ole Miss", "South Carolina", "Tennessee", "Texas", "Texas A&M", "Vanderbilt"],
+      "American": ["Army", "Charlotte", "East Carolina", "Florida Atlantic", "Memphis", "Navy", "North Texas", "Rice", "South Florida", "Temple", "Tulane", "Tulsa", "UAB", "UTSA"],
+      "Conference USA": ["Delaware", "FIU", "Jacksonville State", "Kennesaw State", "Liberty", "Middle Tennessee", "Missouri State", "New Mexico State", "Sam Houston", "Western Kentucky"],
+      "MAC": ["Akron", "Ball State", "Bowling Green", "Buffalo", "Central Michigan", "Eastern Michigan", "Kent State", "Miami (OH)", "Ohio", "Sacramento State", "Toledo", "UMass", "Western Michigan"],
+      "Mountain West": ["Air Force", "Hawaii", "Nevada", "New Mexico", "North Dakota State", "Northern Illinois", "San Jose State", "UNLV", "UTEP", "Wyoming"],
+      "Pac-12": ["Boise State", "Colorado State", "Fresno State", "Oregon State", "San Diego State", "Texas State", "Utah State", "Washington State"],
+      "Sun Belt": ["Appalachian State", "Coastal Carolina", "Georgia Southern", "Georgia State", "James Madison", "Marshall", "Old Dominion", "Arkansas State", "Louisiana", "Louisiana-Monroe", "Louisiana Tech", "South Alabama", "Southern Miss", "Troy"],
+      "Independent - Notre Dame": ["Notre Dame"],
+      "Independent - UConn": ["UConn"]
+    };
+
+    const powerConferences = ["ACC", "Big Ten", "Big 12", "SEC", "Independent - Notre Dame"];
+    const otherConferences = ["American", "Conference USA", "MAC", "Mountain West", "Pac-12", "Sun Belt", "Independent - UConn"];
+    const rivalryPairs = [
+      ["Alabama", "Auburn", "Iron Bowl"],
+      ["Alabama", "LSU", "Alabama-LSU"],
+      ["Alabama", "Mississippi State", "90 Mile Drive"],
+      ["Alabama", "Ole Miss", "Alabama-Ole Miss"],
+      ["Alabama", "Tennessee", "Third Saturday in October"],
+      ["Appalachian State", "Georgia Southern", "Deeper Than Hate"],
+      ["Appalachian State", "Marshall", "The Old Mountain Feud"],
+      ["Arizona", "Arizona State", "Duel in the Desert"],
+      ["Arkansas", "LSU", "Battle for the Golden Boot"],
+      ["Arkansas", "Missouri", "Battle Line Rivalry"],
+      ["Arkansas", "Ole Miss", "Arkansas-Ole Miss"],
+      ["Arkansas", "Texas", "Arkansas-Texas"],
+      ["Arkansas", "Texas A&M", "Southwest Classic"],
+      ["Army", "Navy", "Army-Navy Game"],
+      ["Auburn", "Florida", "Auburn-Florida"],
+      ["Auburn", "Georgia", "Deep South's Oldest Rivalry"],
+      ["Auburn", "LSU", "Tiger Bowl"],
+      ["Auburn", "Ole Miss", "Auburn-Ole Miss"],
+      ["Auburn", "Tennessee", "Auburn-Tennessee"],
+      ["Baylor", "Texas", "Baylor-Texas"],
+      ["Baylor", "Houston", "Baylor-Houston"],
+      ["Baylor", "TCU", "Revivalry"],
+      ["Baylor", "Texas Tech", "Texas Farm Bureau Shootout"],
+      ["Boise State", "Fresno State", "Milk Can"],
+      ["Boston College", "Clemson", "O'Rourke-McFadden Trophy"],
+      ["Boston College", "Virginia Tech", "Boston College-Virginia Tech"],
+      ["Bowling Green", "Kent State", "Anniversary Award"],
+      ["Bowling Green", "Toledo", "Battle of I-75"],
+      ["BYU", "Utah", "Holy War"],
+      ["Central Michigan", "Eastern Michigan", "Michigan MAC Trophy"],
+      ["Central Michigan", "Western Michigan", "Central-Western"],
+      ["Cincinnati", "UCF", "Cincinnati-UCF"],
+      ["Cincinnati", "West Virginia", "Cincinnati-West Virginia"],
+      ["Clemson", "Florida State", "Clemson-Florida State"],
+      ["Clemson", "Georgia Tech", "Clemson-Georgia Tech"],
+      ["Clemson", "NC State", "Textile Bowl"],
+      ["Clemson", "South Carolina", "Palmetto Bowl"],
+      ["Colorado", "Kansas State", "Colorado-Kansas State"],
+      ["Colorado", "Nebraska", "Colorado-Nebraska"],
+      ["Colorado", "Utah", "Rumble in the Rockies"],
+      ["Duke", "Georgia Tech", "Duke-Georgia Tech"],
+      ["Duke", "North Carolina", "Victory Bell"],
+      ["Duke", "Virginia", "Duke-Virginia"],
+      ["Duke", "Wake Forest", "Duke-Wake Forest"],
+      ["Eastern Michigan", "Western Michigan", "Michigan MAC Trophy"],
+      ["Florida", "Georgia", "Florida-Georgia"],
+      ["Florida", "Florida State", "Sunshine Showdown"],
+      ["Florida", "Kentucky", "Florida-Kentucky"],
+      ["Florida", "LSU", "Florida-LSU"],
+      ["Florida", "Tennessee", "Florida-Tennessee"],
+      ["Florida State", "Miami (FL)", "Florida State-Miami"],
+      ["Florida State", "Virginia", "Jefferson-Eppes Trophy"],
+      ["Fresno State", "San Diego State", "Battle for the Oil Can"],
+      ["Georgia", "Georgia Tech", "Clean, Old-Fashioned Hate"],
+      ["Georgia", "South Carolina", "Georgia-South Carolina"],
+      ["Georgia", "Tennessee", "Georgia-Tennessee"],
+      ["Georgia", "Vanderbilt", "Georgia-Vanderbilt"],
+      ["Georgia Southern", "Georgia State", "Modern Day Hate"],
+      ["Hawaii", "San Jose State", "Dick Tomey Legacy Trophy"],
+      ["Hawaii", "Wyoming", "Paniolo Trophy"],
+      ["Houston", "Texas Tech", "Houston-Texas Tech"],
+      ["Illinois", "Indiana", "Illinois-Indiana"],
+      ["Illinois", "Michigan", "Illinois-Michigan"],
+      ["Illinois", "Northwestern", "Land of Lincoln Trophy"],
+      ["Illinois", "Ohio State", "Illibuck"],
+      ["Illinois", "Purdue", "Purdue Cannon"],
+      ["Indiana", "Michigan State", "Old Brass Spittoon"],
+      ["Indiana", "Purdue", "Old Oaken Bucket"],
+      ["Iowa", "Minnesota", "Floyd of Rosedale"],
+      ["Iowa", "Nebraska", "Heroes Game"],
+      ["Iowa", "Iowa State", "Cy-Hawk Trophy"],
+      ["Iowa", "Wisconsin", "Heartland Trophy"],
+      ["Iowa State", "Kansas State", "Farmageddon"],
+      ["James Madison", "Old Dominion", "Royal Rivalry"],
+      ["Kansas", "Kansas State", "Sunflower Showdown"],
+      ["Kentucky", "Tennessee", "Kentucky-Tennessee"],
+      ["Kentucky", "Vanderbilt", "Kentucky-Vanderbilt"],
+      ["Kentucky", "Louisville", "Governor's Cup"],
+      ["Louisiana", "Louisiana Tech", "Louisiana-Louisiana Tech"],
+      ["Louisiana", "Louisiana-Monroe", "Battle on the Bayou"],
+      ["Louisiana Tech", "Louisiana-Monroe", "Louisiana Tech-ULM"],
+      ["LSU", "Mississippi State", "LSU-Mississippi State"],
+      ["LSU", "Ole Miss", "Magnolia Bowl"],
+      ["LSU", "Texas A&M", "LSU-Texas A&M"],
+      ["Maryland", "Penn State", "Maryland-Penn State"],
+      ["Maryland", "Rutgers", "Maryland-Rutgers"],
+      ["Memphis", "UAB", "Battle for the Bones"],
+      ["Miami (FL)", "Virginia Tech", "Miami-Virginia Tech"],
+      ["Miami (OH)", "Ohio", "Battle of the Bricks"],
+      ["Michigan", "Michigan State", "Paul Bunyan Trophy"],
+      ["Michigan", "Minnesota", "Little Brown Jug"],
+      ["Michigan", "Northwestern", "George Jewett Trophy"],
+      ["Michigan", "Ohio State", "The Game"],
+      ["Michigan", "Penn State", "Michigan-Penn State"],
+      ["Middle Tennessee", "Western Kentucky", "100 Miles of Hate"],
+      ["Minnesota", "Nebraska", "Minnesota-Nebraska"],
+      ["Minnesota", "Penn State", "Governor's Victory Bell"],
+      ["Minnesota", "Wisconsin", "Paul Bunyan's Axe"],
+      ["Mississippi State", "Ole Miss", "Egg Bowl"],
+      ["Missouri", "Oklahoma", "Missouri-Oklahoma"],
+      ["Missouri", "South Carolina", "Battle of Columbia"],
+      ["NC State", "North Carolina", "NC State-North Carolina"],
+      ["NC State", "Wake Forest", "NC State-Wake Forest"],
+      ["Nebraska", "Wisconsin", "Freedom Trophy"],
+      ["Nevada", "UNLV", "Battle for Nevada"],
+      ["North Carolina", "Virginia", "South's Oldest Rivalry"],
+      ["North Carolina", "Wake Forest", "North Carolina-Wake Forest"],
+      ["Ohio State", "Penn State", "Ohio State-Penn State"],
+      ["Oklahoma", "Texas", "Red River Rivalry"],
+      ["Oregon", "Washington", "Oregon-Washington"],
+      ["Oregon", "USC", "Oregon-USC"],
+      ["Oregon State", "Washington State", "Oregon State-Washington State"],
+      ["Penn State", "Pittsburgh", "Keystone Classic"],
+      ["Pittsburgh", "Syracuse", "Pittsburgh-Syracuse"],
+      ["South Alabama", "Troy", "Battle for the Belt"],
+      ["TCU", "Texas Tech", "West Texas Championship"],
+      ["Tennessee", "Vanderbilt", "Tennessee-Vanderbilt"],
+      ["Texas", "Texas A&M", "Lone Star Showdown"],
+      ["UCLA", "USC", "Victory Bell"],
+      ["Virginia", "Virginia Tech", "Commonwealth Cup"]
+    ];
+    let tournament = null;
+
+    const $ = (id) => document.getElementById(id);
+
+    function makeId() {
+      if (typeof crypto !== "undefined" && crypto.randomUUID) return crypto.randomUUID();
+      return `id-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+    }
+
+    function shuffle(items) {
+      const copy = [...items];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function readPlayers() {
+      const players = $("players").value.split(",").map((name) => name.trim()).filter(Boolean);
+      if ($("soloMode").checked) return [players[0] || "Jonathon", "CPU"];
+      return players.length >= 2 ? players : ["Jonathon", "Jason", "Jeremy"];
+    }
+
+    function makeAssignmentCounts(players) {
+      return players.reduce((counts, player) => {
+        counts[player] = { total: 0, home: 0, away: 0 };
+        return counts;
+      }, {});
+    }
+
+    function balancedControllerPair(counts) {
+      const players = Object.keys(counts);
+      let best = null;
+
+      shuffle(players).forEach((homePlayer) => {
+        players.filter((awayPlayer) => awayPlayer !== homePlayer).forEach((awayPlayer) => {
+          const projected = Object.fromEntries(Object.entries(counts).map(([player, record]) => [player, { ...record }]));
+          projected[homePlayer].total += 1;
+          projected[homePlayer].home += 1;
+          projected[awayPlayer].total += 1;
+          projected[awayPlayer].away += 1;
+          const totals = Object.values(projected).map((record) => record.total);
+          const homes = Object.values(projected).map((record) => record.home);
+          const aways = Object.values(projected).map((record) => record.away);
+          const homeAwayGaps = Object.values(projected).map((record) => Math.abs(record.home - record.away));
+          const score =
+            (Math.max(...totals) - Math.min(...totals)) * 100 +
+            (Math.max(...homes) - Math.min(...homes)) * 35 +
+            (Math.max(...aways) - Math.min(...aways)) * 35 +
+            Math.max(...homeAwayGaps) * 20 +
+            projected[homePlayer].total +
+            projected[awayPlayer].total;
+          if (!best || score < best.score) best = { homePlayer, awayPlayer, score };
+        });
+      });
+
+      counts[best.homePlayer].total += 1;
+      counts[best.homePlayer].home += 1;
+      counts[best.awayPlayer].total += 1;
+      counts[best.awayPlayer].away += 1;
+      return [best.homePlayer, best.awayPlayer];
+    }
+
+    function pairKey(teamA, teamB) {
+      return [teamA, teamB].sort().join("::");
+    }
+
+    function rivalryName(teamA, teamB) {
+      const key = pairKey(teamA, teamB);
+      const rivalry = rivalryPairs.find(([left, right]) => pairKey(left, right) === key);
+      return rivalry ? rivalry[2] : "";
+    }
+
+    function teamConference(teamName) {
+      return Object.keys(conferences).find((conference) => conferences[conference].includes(teamName)) || "";
+    }
+
+    function sideTeams(sideConferences) {
+      return sideConferences.flatMap((conference) => {
+        return conferences[conference].map((name) => ({ name, conference }));
+      });
+    }
+
+    function markTeamUsed(usedByConference, team) {
+      usedByConference[team.conference] = usedByConference[team.conference] || 0;
+      usedByConference[`${team.conference}:${team.name}`] = true;
+      usedByConference[conferenceTeamKey(team.name)] = true;
+      usedByConference[team.conference] += 1;
+    }
+
+    function conferenceTeamKey(teamName) {
+      return `team:${teamName}`;
+    }
+
+    function isTeamUsed(usedByConference, teamName) {
+      return Boolean(usedByConference[conferenceTeamKey(teamName)]);
+    }
+
+    function conferenceRivalries(conference, usedByConference) {
+      const teamSet = new Set(conferences[conference]);
+      return rivalryPairs.filter(([teamA, teamB]) => {
+        return teamSet.has(teamA) && teamSet.has(teamB)
+          && !usedByConference[`${conference}:${teamA}`]
+          && !usedByConference[`${conference}:${teamB}`];
+      });
+    }
+
+    function hasAvailableRivalry(conference, usedByConference) {
+      return conferenceRivalries(conference, usedByConference).length > 0;
+    }
+
+    function sideRivalries(sideConferences, usedByConference) {
+      const teamSet = new Set(sideTeams(sideConferences).map((team) => team.name));
+      return rivalryPairs.filter(([teamA, teamB]) => {
+        return teamSet.has(teamA) && teamSet.has(teamB)
+          && !isTeamUsed(usedByConference, teamA)
+          && !isTeamUsed(usedByConference, teamB);
+      });
+    }
+
+    function selectPoolTeams(conference, usedByConference, teamsPerPool, forceRivalries) {
+      const picked = [];
+      const pickedNames = new Set();
+
+      if (forceRivalries) {
+        shuffle(conferenceRivalries(conference, usedByConference)).forEach(([teamA, teamB]) => {
+          if (picked.length + 2 > teamsPerPool) return;
+          if (pickedNames.has(teamA) || pickedNames.has(teamB)) return;
+          picked.push(teamA, teamB);
+          pickedNames.add(teamA);
+          pickedNames.add(teamB);
+        });
+      }
+
+      let teamSource = shuffle(conferences[conference].filter((team) => !usedByConference[`${conference}:${team}`] && !pickedNames.has(team)));
+      if (teamSource.length + picked.length < teamsPerPool) {
+        teamSource = shuffle(conferences[conference].filter((team) => !pickedNames.has(team)));
+      }
+
+      return [...picked, ...teamSource].slice(0, teamsPerPool).map((name) => {
+        const team = { id: makeId(), name, conference };
+        markTeamUsed(usedByConference, team);
+        return team;
+      });
+    }
+
+    function chooseConferencePool(sideConferences, usedByConference, unusedConferences, teamsPerPool, forceRivalries) {
+      const fresh = unusedConferences.filter((conference) => {
+        const used = usedByConference[conference] || 0;
+        return conferences[conference].length - used >= teamsPerPool;
+      });
+      const available = sideConferences.filter((conference) => {
+        const used = usedByConference[conference] || 0;
+        return conferences[conference].length - used >= teamsPerPool;
+      });
+      const freshRivalries = forceRivalries ? fresh.filter((conference) => hasAvailableRivalry(conference, usedByConference)) : [];
+      const availableRivalries = forceRivalries ? available.filter((conference) => hasAvailableRivalry(conference, usedByConference)) : [];
+      const choices = freshRivalries.length ? freshRivalries
+        : fresh.length ? fresh
+        : availableRivalries.length ? availableRivalries
+        : available.length ? available
+        : sideConferences;
+      const conference = shuffle(choices)[0];
+      const freshIndex = unusedConferences.indexOf(conference);
+      if (freshIndex >= 0) unusedConferences.splice(freshIndex, 1);
+      usedByConference[conference] = usedByConference[conference] || 0;
+
+      const teams = selectPoolTeams(conference, usedByConference, teamsPerPool, forceRivalries);
+      return { conference, teams };
+    }
+
+    function selectMixedPoolTeams(sideConferences, usedByConference, teamsPerPool, forceRivalries) {
+      const picked = [];
+      const pickedNames = new Set();
+
+      if (forceRivalries) {
+        const availableRivalries = sideRivalries(sideConferences, usedByConference);
+        const crossConference = availableRivalries.filter(([teamA, teamB]) => teamConference(teamA) !== teamConference(teamB));
+        const sameConference = availableRivalries.filter(([teamA, teamB]) => teamConference(teamA) === teamConference(teamB));
+        [...shuffle(crossConference), ...shuffle(sameConference)].forEach(([teamA, teamB]) => {
+          if (picked.length + 2 > teamsPerPool) return;
+          if (pickedNames.has(teamA) || pickedNames.has(teamB)) return;
+          picked.push(
+            { id: makeId(), name: teamA, conference: teamConference(teamA) },
+            { id: makeId(), name: teamB, conference: teamConference(teamB) }
+          );
+          pickedNames.add(teamA);
+          pickedNames.add(teamB);
+        });
+      }
+
+      let candidates = shuffle(sideTeams(sideConferences).filter((team) => {
+        return !isTeamUsed(usedByConference, team.name) && !pickedNames.has(team.name);
+      }));
+      if (candidates.length + picked.length < teamsPerPool) {
+        candidates = shuffle(sideTeams(sideConferences).filter((team) => !pickedNames.has(team.name)));
+      }
+
+      const teams = [...picked, ...candidates.map((team) => ({ ...team, id: makeId() }))].slice(0, teamsPerPool);
+      return teams;
+    }
+
+    function enforceMixedConferences(teams, sideConferences, usedByConference) {
+      if (teams.length < 2 || new Set(teams.map((team) => team.conference)).size > 1) return teams;
+
+      const currentConference = teams[0].conference;
+      const replacement = shuffle(sideTeams(sideConferences).filter((team) => {
+        return team.conference !== currentConference
+          && !isTeamUsed(usedByConference, team.name)
+          && !teams.some((picked) => picked.name === team.name);
+      }))[0];
+
+      if (!replacement) return teams;
+      const mixedTeams = [...teams];
+      mixedTeams[mixedTeams.length - 1] = { ...replacement, id: makeId() };
+      return mixedTeams;
+    }
+
+    function chooseMixedPool(sideConferences, usedByConference, teamsPerPool, forceRivalries) {
+      const rawTeams = selectMixedPoolTeams(sideConferences, usedByConference, teamsPerPool, forceRivalries);
+      const teams = enforceMixedConferences(rawTeams, sideConferences, usedByConference);
+      teams.forEach((team) => markTeamUsed(usedByConference, team));
+      const uniqueConferences = [...new Set(teams.map((team) => team.conference))];
+      return {
+        conference: uniqueConferences.length === 1 ? uniqueConferences[0] : "Mixed",
+        teams
+      };
+    }
+
+    function buildMatches(teams, assignmentCounts, doubleRound) {
+      const games = [];
+      let gameNumber = 1;
+      const pairings = [];
+      for (let i = 0; i < teams.length; i++) {
+        for (let j = i + 1; j < teams.length; j++) pairings.push([teams[i], teams[j]]);
+      }
+      const scheduled = doubleRound ? [...pairings, ...pairings.map(([a, b]) => [b, a])] : pairings;
+      shuffle(scheduled).forEach(([home, away], index) => {
+        const controllers = balancedControllerPair(assignmentCounts);
+        games.push({
+          id: makeId(),
+          number: gameNumber++,
+          home,
+          away,
+          homePlayer: controllers[0],
+          awayPlayer: controllers[1],
+          winnerId: null,
+          slot: Math.floor(index / Math.max(1, Math.floor(scheduled.length / 3))) + 1
+        });
+      });
+      return games;
+    }
+
+    function buildPools(sideName, sideConferences, poolCount, teamsPerPool, assignmentCounts, doubleRound, forceRivalries, sameConferencePools) {
+      const usedByConference = {};
+      const unusedConferences = shuffle(sideConferences);
+      return Array.from({ length: poolCount }, (_, index) => {
+        const pool = sameConferencePools
+          ? chooseConferencePool(sideConferences, usedByConference, unusedConferences, teamsPerPool, forceRivalries)
+          : chooseMixedPool(sideConferences, usedByConference, teamsPerPool, forceRivalries);
+        return {
+          id: makeId(),
+          side: sideName,
+          name: `${sideName === "power" ? "P" : "R"}${index + 1}`,
+          conference: pool.conference,
+          teams: pool.teams,
+          matches: buildMatches(pool.teams, assignmentCounts, doubleRound)
+        };
+      });
+    }
+
+    function teamRecord(pool, teamId) {
+      return pool.matches.reduce((record, match) => {
+        if (match.home.id !== teamId && match.away.id !== teamId) return record;
+        if (!match.winnerId) return record;
+        record.played += 1;
+        record.wins += match.winnerId === teamId ? 1 : 0;
+        record.losses += match.winnerId === teamId ? 0 : 1;
+        return record;
+      }, { played: 0, wins: 0, losses: 0 });
+    }
+
+    function rankedTeams(pool) {
+      return pool.teams.map((team) => ({ team, record: teamRecord(pool, team.id) }))
+        .sort((a, b) => b.record.wins - a.record.wins || a.record.losses - b.record.losses || a.team.name.localeCompare(b.team.name));
+    }
+
+    function makeTournament() {
+      const players = readPlayers();
+      const poolCount = Number($("poolsPerSide").value);
+      const teamsPerPool = Number($("teamsPerPool").value);
+      const doubleRound = $("rounds").value === "Double";
+      const forceRivalries = $("forceRivalries").checked;
+      const sameConferencePools = $("sameConferencePools").checked;
+      const bracketView = $("bracketView").checked;
+      const soloMode = $("soloMode").checked;
+      const assignmentCounts = makeAssignmentCounts(players);
+      tournament = {
+        players,
+        advance: Number($("advance").value),
+        forceRivalries,
+        sameConferencePools,
+        bracketView,
+        soloMode,
+        bracketKey: "",
+        bracket: null,
+        pools: [
+          ...buildPools("power", powerConferences, poolCount, teamsPerPool, assignmentCounts, doubleRound, forceRivalries, sameConferencePools),
+          ...buildPools("other", otherConferences, poolCount, teamsPerPool, assignmentCounts, doubleRound, forceRivalries, sameConferencePools)
+        ]
+      };
+      render();
+    }
+
+    function clearResults() {
+      if (!tournament) return;
+      tournament.pools.forEach((pool) => pool.matches.forEach((match) => match.winnerId = null));
+      if (tournament.bracket) {
+        tournament.bracket.rounds.forEach((round) => round.games.forEach((game) => game.winnerId = null));
+      }
+      render();
+    }
+
+    function setWinner(matchId, winnerId) {
+      tournament.pools.forEach((pool) => {
+        pool.matches.forEach((match) => {
+          if (match.id === matchId) match.winnerId = winnerId;
+        });
+      });
+      render();
+    }
+
+    function setBracketWinner(gameId, winnerId) {
+      if (!tournament || !tournament.bracket) return;
+      const games = tournament.bracket.rounds.flatMap((round) => round.games);
+      const selected = games.find((game) => game.id === gameId);
+      if (!selected) return;
+      selected.winnerId = winnerId;
+
+      games.forEach((game) => {
+        const teamIds = [resolveSource(game.sourceA), resolveSource(game.sourceB)].filter(Boolean).map((entry) => entry.team.id);
+        if (game.winnerId && !teamIds.includes(game.winnerId)) game.winnerId = null;
+      });
+      render();
+    }
+
+    function renderPool(pool) {
+      const ranked = rankedTeams(pool);
+      const teamRows = ranked.map(({ team, record }, index) => `
+        <div class="team">
+          <strong>${index + 1}. ${team.name}<br><small>${team.conference}</small></strong>
+          <small>${record.wins}-${record.losses}</small>
+        </div>
+      `).join("");
+
+      const matches = pool.matches.map((match) => {
+        const rivalry = rivalryName(match.home.name, match.away.name);
+        const title = rivalry ? `Game ${match.number}: ${rivalry}` : `Game ${match.number}`;
+        return `
+        <div class="match ${rivalry ? "rivalry" : ""}">
+          <div class="match-title ${rivalry ? "rivalry-title" : ""}">${title} · Window ${match.slot}</div>
+          <div class="match-row">
+            <strong>${match.home.name}<br><small>${match.homePlayer}</small></strong>
+            <span>vs</span>
+            <strong>${match.away.name}<br><small>${match.awayPlayer}</small></strong>
+          </div>
+          <div class="winner-buttons">
+            <button class="${match.winnerId === match.home.id ? "selected" : ""}" onclick="setWinner('${match.id}', '${match.home.id}')">Winner: ${match.home.name}</button>
+            <button class="${match.winnerId === match.away.id ? "selected" : ""}" onclick="setWinner('${match.id}', '${match.away.id}')">Winner: ${match.away.name}</button>
+          </div>
+        </div>
+      `;
+      }).join("");
+
+      return `
+        <article class="card">
+          <div class="card-head">
+            <strong>Pool ${pool.name}</strong>
+            <span class="badge">${pool.conference}</span>
+          </div>
+          <div class="team-list">${teamRows}</div>
+          <div class="matches">${matches}</div>
+        </article>
+      `;
+    }
+
+    function qualifiers() {
+      if (!tournament) return [];
+      return tournament.pools.flatMap((pool) => rankedTeams(pool).slice(0, tournament.advance).map((entry, index) => ({
+        ...entry,
+        pool: pool.name,
+        side: pool.side,
+        seed: index + 1
+      })));
+    }
+
+    function qualifierKey(entries) {
+      return entries.map((entry) => `${entry.side}:${entry.pool}:${entry.team.id}:${entry.record.wins}-${entry.record.losses}`).join("|");
+    }
+
+    function scheduledControllerCounts() {
+      const counts = makeAssignmentCounts(tournament.players);
+      tournament.pools.forEach((pool) => {
+        pool.matches.forEach((match) => {
+          counts[match.homePlayer].total += 1;
+          counts[match.homePlayer].home += 1;
+          counts[match.awayPlayer].total += 1;
+          counts[match.awayPlayer].away += 1;
+        });
+      });
+      return counts;
+    }
+
+    function buildGame(roundName, sourceA, sourceB, assignmentCounts) {
+      const controllers = balancedControllerPair(assignmentCounts);
+      return {
+        id: makeId(),
+        roundName,
+        sourceA,
+        sourceB,
+        playerA: controllers[0],
+        playerB: controllers[1],
+        winnerId: null
+      };
+    }
+
+    function buildChampionshipGame(sourceA, sourceB) {
+      return {
+        id: makeId(),
+        roundName: "Dynasty Cup Final",
+        sourceA,
+        sourceB,
+        playerA: null,
+        playerB: null,
+        useUserRecordControllers: true,
+        winnerId: null
+      };
+    }
+
+    function buildSideBracket(sideEntries, sideName, assignmentCounts) {
+      const rounds = [];
+      let sources = shuffle(sideEntries).map((entry) => ({ type: "entry", entry }));
+      let roundNumber = 1;
+
+      while (sources.length > 1) {
+        const nextSources = [];
+        const games = [];
+        for (let i = 0; i < sources.length; i += 2) {
+          if (!sources[i + 1]) {
+            nextSources.push(sources[i]);
+            continue;
+          }
+          const roundName = sources.length <= 2 ? `${sideName} Final` : `${sideName} Round ${roundNumber}`;
+          const game = buildGame(roundName, sources[i], sources[i + 1], assignmentCounts);
+          games.push(game);
+          nextSources.push({ type: "game", gameId: game.id });
+        }
+        rounds.push({ name: games[0]?.roundName || `${sideName} Bye`, games });
+        sources = nextSources;
+        roundNumber += 1;
+      }
+
+      return { rounds, championSource: sources[0] || null };
+    }
+
+    function ensureBracket(entries) {
+      if (!tournament) return;
+      const key = qualifierKey(entries);
+      if (tournament.bracket && tournament.bracketKey === key) return;
+
+      const bracketAssignmentCounts = scheduledControllerCounts();
+      const power = buildSideBracket(entries.filter((entry) => entry.side === "power"), "Power Four", bracketAssignmentCounts);
+      const other = buildSideBracket(entries.filter((entry) => entry.side === "other"), "Rest of FBS", bracketAssignmentCounts);
+      const rounds = [...power.rounds, ...other.rounds];
+
+      if (power.championSource && other.championSource) {
+        rounds.push({
+          name: "Dynasty Cup Final",
+          games: [buildChampionshipGame(power.championSource, other.championSource)]
+        });
+      }
+
+      tournament.bracketKey = key;
+      tournament.bracket = { rounds };
+    }
+
+    function findBracketGame(gameId) {
+      if (!tournament?.bracket) return null;
+      return tournament.bracket.rounds.flatMap((round) => round.games).find((game) => game.id === gameId) || null;
+    }
+
+    function resolveSource(source) {
+      if (!source) return null;
+      if (source.type === "entry") return source.entry;
+      const game = findBracketGame(source.gameId);
+      if (!game?.winnerId) return null;
+      return [resolveSource(game.sourceA), resolveSource(game.sourceB)].find((entry) => entry?.team.id === game.winnerId) || null;
+    }
+
+    function championshipControllers() {
+      const leaders = userRecords({ includeChampionship: false }).slice(0, 2);
+      if (leaders.length >= 2) return [leaders[0].player, leaders[1].player];
+      const fallback = tournament.players.slice(0, 2);
+      return [fallback[0], fallback[1] || fallback[0]];
+    }
+
+    function gameControllers(game) {
+      if (game.useUserRecordControllers) {
+        const controllers = championshipControllers();
+        return { playerA: controllers[0], playerB: controllers[1] };
+      }
+      return { playerA: game.playerA, playerB: game.playerB };
+    }
+
+    function emptyUserRecords() {
+      return tournament.players.reduce((records, player) => {
+        records[player] = {
+          player,
+          wins: 0,
+          losses: 0,
+          games: 0,
+          homeWins: 0,
+          homeLosses: 0,
+          awayWins: 0,
+          awayLosses: 0
+        };
+        return records;
+      }, {});
+    }
+
+    function ensureUserRecord(records, player) {
+      if (!records[player]) {
+        records[player] = {
+          player,
+          wins: 0,
+          losses: 0,
+          games: 0,
+          homeWins: 0,
+          homeLosses: 0,
+          awayWins: 0,
+          awayLosses: 0
+        };
+      }
+      return records[player];
+    }
+
+    function recordResult(records, winnerPlayer, loserPlayer, winnerSide) {
+      ensureUserRecord(records, winnerPlayer);
+      ensureUserRecord(records, loserPlayer);
+      const loserSide = winnerSide === "home" ? "away" : "home";
+      records[winnerPlayer].wins += 1;
+      records[winnerPlayer].games += 1;
+      records[loserPlayer].losses += 1;
+      records[loserPlayer].games += 1;
+      records[winnerPlayer][winnerSide === "home" ? "homeWins" : "awayWins"] += 1;
+      records[loserPlayer][loserSide === "home" ? "homeLosses" : "awayLosses"] += 1;
+    }
+
+    function userRecords(options = {}) {
+      if (!tournament) return [];
+      const includeChampionship = options.includeChampionship !== false;
+      const records = emptyUserRecords();
+
+      tournament.pools.forEach((pool) => {
+        pool.matches.forEach((match) => {
+          if (!match.winnerId) return;
+          const winnerPlayer = match.winnerId === match.home.id ? match.homePlayer : match.awayPlayer;
+          const loserPlayer = match.winnerId === match.home.id ? match.awayPlayer : match.homePlayer;
+          const winnerSide = match.winnerId === match.home.id ? "home" : "away";
+          recordResult(records, winnerPlayer, loserPlayer, winnerSide);
+        });
+      });
+
+      if (tournament.bracket) {
+        tournament.bracket.rounds.forEach((round) => {
+          round.games.forEach((game) => {
+            if (!includeChampionship && game.useUserRecordControllers) return;
+            if (!game.winnerId) return;
+            const entryA = resolveSource(game.sourceA);
+            const entryB = resolveSource(game.sourceB);
+            if (!entryA || !entryB) return;
+            const controllers = gameControllers(game);
+            const winnerPlayer = game.winnerId === entryA.team.id ? controllers.playerA : controllers.playerB;
+            const loserPlayer = game.winnerId === entryA.team.id ? controllers.playerB : controllers.playerA;
+            const winnerSide = game.winnerId === entryA.team.id ? "home" : "away";
+            recordResult(records, winnerPlayer, loserPlayer, winnerSide);
+          });
+        });
+      }
+
+      return Object.values(records).sort((a, b) => b.wins - a.wins || a.losses - b.losses || a.player.localeCompare(b.player));
+    }
+
+    function renderStandings() {
+      const entries = qualifiers();
+      if (!entries.length) return `<div class="empty">Pool leaders appear here after generation.</div>`;
+      return entries.map((entry) => `
+        <div class="standing-row">
+          <span class="seed">${entry.seed}</span>
+          <strong>${entry.team.name}<br><small>${entry.pool} · ${entry.team.conference}</small></strong>
+          <span>${entry.record.wins}-${entry.record.losses}</span>
+        </div>
+      `).join("");
+    }
+
+    function renderUserRecords() {
+      const records = userRecords();
+      if (!records.length) return `<div class="empty">Completed games will update the standings.</div>`;
+      return records.map((record, index) => `
+        <div class="standing-row user-record-row">
+          <span class="seed">${index + 1}</span>
+          <strong>${record.player}<br><small>${record.games} games played</small></strong>
+          <span class="record-split"><small>Total</small>${record.wins}-${record.losses}</span>
+          <span class="record-split"><small>Home</small>${record.homeWins}-${record.homeLosses}</span>
+          <span class="record-split"><small>Away</small>${record.awayWins}-${record.awayLosses}</span>
+        </div>
+      `).join("");
+    }
+
+    function renderBracket() {
+      const entries = qualifiers();
+      if (entries.length < 2) return `<div class="empty">Enter pool results to lock in the bracket order.</div>`;
+      ensureBracket(entries);
+      if (tournament.bracketView) return renderBracketBoard();
+      return tournament.bracket.rounds.map((round) => `
+        <div class="bracket-round">
+          <div class="round-title">${round.name}</div>
+          ${round.games.map(renderBracketGame).join("")}
+        </div>
+      `).join("");
+    }
+
+    function renderBracketBoard() {
+      return `
+        <div class="bracket-board">
+          ${tournament.bracket.rounds.map((round) => `
+            <div class="bracket-column">
+              <div class="round-title">${round.name}</div>
+              <div class="bracket-column-games">
+                ${round.games.map((game) => `
+                  <div class="bracket-card-wrap">
+                    ${renderBracketGame(game)}
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    function renderBracketTeam(entry, player, fallback) {
+      if (!entry) {
+        return `
+          <div class="bracket-team">
+            <strong>${fallback}</strong>
+            <small>TBD</small>
+          </div>
+        `;
+      }
+      return `
+        <div class="bracket-team">
+          <strong>${entry.team.name}<br><small>${entry.pool} · ${entry.team.conference}</small></strong>
+          <small>${player}</small>
+        </div>
+      `;
+    }
+
+    function renderBracketGame(game) {
+      const entryA = resolveSource(game.sourceA);
+      const entryB = resolveSource(game.sourceB);
+      const isReady = entryA && entryB;
+      const isBye = entryA && !entryB || entryB && !entryA;
+      const byeEntry = entryA || entryB;
+      const fallbackA = game.sourceA?.type === "game" ? "Winner of previous game" : "TBD";
+      const fallbackB = game.sourceB?.type === "game" ? "Winner of previous game" : "TBD";
+      const controllers = gameControllers(game);
+
+      if (isBye) {
+        return `
+          <div class="bracket-game bye">
+            <div class="match-title">Automatic advance</div>
+            <div class="bracket-team">
+              <strong>${byeEntry.team.name}<br><small>${byeEntry.pool} · ${byeEntry.team.conference}</small></strong>
+              <small>Bye</small>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="bracket-game">
+          <div class="match-title">${game.roundName}</div>
+          ${game.useUserRecordControllers ? `<div class="match-title">Controllers: top two user records</div>` : ""}
+          ${renderBracketTeam(entryA, controllers.playerA, fallbackA)}
+          ${renderBracketTeam(entryB, controllers.playerB, fallbackB)}
+          <div class="winner-buttons">
+            <button ${!isReady ? "disabled" : ""} class="${entryA && game.winnerId === entryA.team.id ? "selected" : ""}" onclick="setBracketWinner('${game.id}', '${entryA?.team.id || ""}')">Winner: ${entryA?.team.name || "TBD"}</button>
+            <button ${!isReady ? "disabled" : ""} class="${entryB && game.winnerId === entryB.team.id ? "selected" : ""}" onclick="setBracketWinner('${game.id}', '${entryB?.team.id || ""}')">Winner: ${entryB?.team.name || "TBD"}</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function render() {
+      if (!tournament) return;
+      const powerPools = tournament.pools.filter((pool) => pool.side === "power");
+      const otherPools = tournament.pools.filter((pool) => pool.side === "other");
+      $("powerPools").innerHTML = powerPools.map(renderPool).join("");
+      $("otherPools").innerHTML = otherPools.map(renderPool).join("");
+      $("userRecords").innerHTML = renderUserRecords();
+      $("standings").innerHTML = renderStandings();
+      $("dashboard").classList.toggle("board-mode", tournament.bracketView);
+      $("bracketPanel").classList.toggle("board-mode", tournament.bracketView);
+      $("bracket").classList.toggle("board", tournament.bracketView);
+      $("bracket").innerHTML = renderBracket();
+
+      const games = tournament.pools.reduce((sum, pool) => sum + pool.matches.length, 0);
+      const teams = tournament.pools.reduce((sum, pool) => sum + pool.teams.length, 0);
+      const rivalryGames = tournament.pools.reduce((sum, pool) => {
+        return sum + pool.matches.filter((match) => rivalryName(match.home.name, match.away.name)).length;
+      }, 0);
+      const rivalryNote = tournament.forceRivalries ? ` ${rivalryGames} rivalry games were found in pool play.` : "";
+      const poolStyle = tournament.sameConferencePools ? "same-conference pools" : "mixed-conference pools";
+      const mode = tournament.soloMode ? "Solo vs CPU" : `${tournament.players.length}-player`;
+      $("summary").textContent = `${mode} tournament: ${teams} teams, ${tournament.pools.length} ${poolStyle}, ${games} pool games.${rivalryNote} Controllers are balanced-random by total, home, and away games; completed games update the user records.`;
+    }
+
+    $("generate").addEventListener("click", makeTournament);
+    $("clear").addEventListener("click", clearResults);
+    $("bracketView").addEventListener("change", () => {
+      if (!tournament) return;
+      tournament.bracketView = $("bracketView").checked;
+      render();
+    });
+    makeTournament();
+  </script>
+</body>
+</html>

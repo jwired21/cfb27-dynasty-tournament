@@ -1,0 +1,129 @@
+Create a single-file offline HTML/CSS/JavaScript app for a College Football 27 Dynasty tournament.
+
+Context:
+I am Jonathon, and I’m playing a College Football 27 Dynasty with two friends, Jason and Jeremy. Before the dynasty season starts, we want to run a fun World Cup-style warmup tournament using random college football teams.
+
+Core concept:
+Build a tournament generator that creates pool play followed by knockout/advancement rounds. The tournament should split teams into two sides:
+1. Power Four side: ACC, Big Ten, Big 12, SEC
+2. Rest of FBS side: American, Conference USA, MAC, Mountain West, Pac-12, Sun Belt, Independents
+
+Use current 2026 FBS conference membership as the team/conference dataset.
+
+Default players:
+Jonathon, Jason, Jeremy
+
+Tournament controls:
+Add controls for:
+- Players, editable comma-separated list
+- Pools per side
+- Teams per pool
+- Single or double round robin
+- Number of teams advancing from each pool
+- Force rivalries toggle
+- Same-conference pools toggle
+- Bracket view toggle
+- Generate Cup button
+- Clear Results button
+
+Pool generation:
+- Each pool should generate random teams.
+- By default, pools should be same-conference pools.
+- Avoid repeating the same conference within a side when possible.
+- If “Same-conference pools” is turned off, allow teams from different conferences to mix within the same side. Power Four teams should only mix with other Power Four teams, and Rest of FBS teams should only mix with Rest of FBS teams.
+- Do not duplicate teams across pools unless absolutely necessary.
+
+Rivalry behavior:
+Add a “Force rivalries” toggle.
+When enabled:
+- Try to include as many rivalry matchups as possible in pool play.
+- If same-conference pools are on, prioritize rivalry pairs from within the same conference.
+- If same-conference pools are off, allow cross-conference rivalry matchups within the same side, such as Florida vs Florida State.
+- Label rivalry games clearly in the game card header, for example:
+  “Game 1: Iron Bowl · Window 1”
+  “Game 3: Sunshine Showdown · Window 2”
+- Give rivalry game cards a subtle visual highlight so they stand out.
+
+Rivalries to include:
+Include major FBS rivalries such as:
+- Alabama vs Auburn, Iron Bowl
+- Michigan vs Ohio State, The Game
+- Oklahoma vs Texas, Red River Rivalry
+- Florida vs Florida State, Sunshine Showdown
+- Georgia vs Georgia Tech, Clean, Old-Fashioned Hate
+- Clemson vs South Carolina, Palmetto Bowl
+- Texas vs Texas A&M, Lone Star Showdown
+- USC vs UCLA, Victory Bell
+- Oregon vs Washington
+- Iowa vs Iowa State, Cy-Hawk Trophy
+- Kentucky vs Louisville, Governor’s Cup
+- Colorado vs Nebraska
+- BYU vs Utah, Holy War
+- Army vs Navy
+- Florida vs Georgia
+- Mississippi State vs Ole Miss, Egg Bowl
+- Alabama vs Tennessee, Third Saturday in October
+- Auburn vs Georgia, Deep South’s Oldest Rivalry
+- North Carolina vs Virginia, South’s Oldest Rivalry
+- and other notable FBS rivalry games.
+
+Game scheduling:
+- Pool play should be round robin.
+- Each game should randomly assign two users as controllers.
+- Since there are three users, one user sits out each game.
+- Controller assignments should be balanced-random, meaning the app should favor assigning users with fewer scheduled games so total games played stays close.
+- Track each user’s record based on assigned controller wins/losses.
+
+Results:
+- Each game card should have winner buttons for both teams.
+- Clicking a winner updates pool standings.
+- Pool standings should rank teams by wins, then losses, then team name.
+- User records should update live based on completed games.
+- Clear Results should reset all pool, bracket, and user results without regenerating teams.
+
+Advancement and knockout:
+- After pool play, advancing teams should feed into knockout rounds.
+- Create a Power Four bracket and a Rest of FBS bracket.
+- Winners of those two side brackets meet in the Dynasty Cup Final.
+- Knockout games should also have assigned controllers and winner buttons.
+- Earlier knockout games should use balanced-random controller assignments.
+- The Dynasty Cup Final should use the top two user records before the championship game to determine who controls the two championship teams.
+- Display a note on the championship game saying controllers are based on the top two user records.
+
+Bracket views:
+Include a “Bracket view” toggle.
+- Off: show the knockout bracket as a compact stacked list.
+- On: show the knockout bracket as a horizontal World Cup-style bracket board with columns for each round, game cards, and connector lines.
+- In bracket view, make the bracket full-width below the pool/records area so it is readable.
+- Add horizontal scrolling if needed.
+
+User interface:
+- Make the app polished and usable as a single offline HTML file.
+- Make it look like a sports tournament dashboard, not a generic form app.
+- Use responsive CSS.
+- Use clean cards, readable controls, and concise labels.
+- Show:
+  - Power Four pools
+  - Rest of FBS pools
+  - User Records panel
+  - Advancement panel
+  - Knockout Bracket panel
+- Show a summary line after generation, including:
+  - Number of teams
+  - Number of pools
+  - Number of pool games
+  - Whether pools are same-conference or mixed-conference
+  - Number of rivalry games found when Force Rivalries is enabled
+  - Note that controller assignments are balanced-random
+
+Data/source note:
+Include a small note saying team and conference setup is based on the 2026 NCAA Division I FBS football season, and rivalry pairings are based on NCAA college football rivalry games, filtered to teams available within the selected tournament side.
+
+Technical requirements:
+- Single HTML file only.
+- No external dependencies.
+- Must work offline.
+- Use vanilla JavaScript.
+- Store all tournament state in memory.
+- Make sure toggles can be changed and the app regenerates appropriately.
+- Bracket view should be toggleable after generation without rebuilding the tournament.
