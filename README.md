@@ -25,6 +25,11 @@ grok                  # iterate with Grok Build
 - Editable hero blurb
 - ESPN-style dark dashboard UI
 - 2026 FBS data; Notre Dame on Power Four side
+- **Save / Load** (browser localStorage)
+- **Export Schedule** (downloadable text)
+- **Sim Remaining Pool** for quick testing
+- Progress bars + champion banner
+- Sit-out labels on each game
 
 ## Layout
 
