@@ -26,7 +26,11 @@ grok                  # iterate with Grok Build
 - ESPN-style dark dashboard UI
 - 2026 FBS data; Notre Dame on Power Four side
 - **Save / Load** (browser localStorage)
+- **Share Code / Import Code** (copy-paste tournament state between friends)
 - **Export Schedule** (downloadable text)
+- **Score entry** on pool & knockout games (auto-picks winner when scores differ)
+- **Manual controller override** (dropdowns per game; swaps if both sides pick the same player)
+- **Trophy Cabinet** (local history of Dynasty Cup champions)
 - **Sim Remaining Pool** for quick testing
 - Progress bars + champion banner
 - Sit-out labels on each game
