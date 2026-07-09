@@ -312,6 +312,8 @@ main {
   letter-spacing: .06em;
 }
 .table td { font-weight: 700; font-variant-numeric: tabular-nums; }
+.table th, .table td { white-space: nowrap; }
+/* user records denser */
 .table tr.lead td:first-child { color: var(--gold); }
 .stack { display: grid; gap: .75rem; }
 .bracket-list { display: grid; gap: .75rem; }
@@ -1640,7 +1642,9 @@ function exportSchedule() {
   lines.push("");
   lines.push("=== USER RECORDS ===");
   for (const r of recs) {
-    lines.push(`${r.player}: ${r.w}-${r.l} (H ${r.hw}-${r.hl}, A ${r.aw}-${r.al}) GP ${r.games}`);
+    lines.push(
+      `${r.player}: ${r.w}-${r.l} GB ${formatGB(r.gb)} | H ${r.hw}-${r.hl} A ${r.aw}-${r.al} | PF ${r.pf} PA ${r.pa} (${r.pd > 0 ? "+" : ""}${r.pd}) | GP ${r.games}`
+    );
   }
 
   const text = lines.join("\n");
@@ -2028,14 +2032,27 @@ function userRecords() {
   const players = tournament?.cfg.players || [];
   const rec = {};
   for (const p of players) {
-    rec[p] = { player: p, w: 0, l: 0, hw: 0, hl: 0, aw: 0, al: 0, games: 0 };
+    rec[p] = {
+      player: p,
+      w: 0,
+      l: 0,
+      hw: 0,
+      hl: 0,
+      aw: 0,
+      al: 0,
+      games: 0,
+      pf: 0,
+      pa: 0,
+      scoredGames: 0,
+      gb: 0,
+      pd: 0,
+    };
   }
   if (!tournament) return Object.values(rec);
 
   const applyGame = (g, homeId, awayId) => {
     if (!g.winnerId) return;
     const homeWin = g.winnerId === homeId;
-    // homeCtrl controls home team
     const homeCtrl = g.homeCtrl;
     const awayCtrl = g.awayCtrl;
     if (!rec[homeCtrl] || !rec[awayCtrl]) return;
@@ -2047,6 +2064,19 @@ function userRecords() {
     } else {
       rec[awayCtrl].w++; rec[awayCtrl].aw++;
       rec[homeCtrl].l++; rec[homeCtrl].hl++;
+    }
+    // Points for / against when both scores are entered
+    if (g.homeScore != null && g.awayScore != null) {
+      const hs = Number(g.homeScore);
+      const as = Number(g.awayScore);
+      if (!Number.isNaN(hs) && !Number.isNaN(as)) {
+        rec[homeCtrl].pf += hs;
+        rec[homeCtrl].pa += as;
+        rec[awayCtrl].pf += as;
+        rec[awayCtrl].pa += hs;
+        rec[homeCtrl].scoredGames++;
+        rec[awayCtrl].scoredGames++;
+      }
     }
   };
 
@@ -2064,11 +2094,27 @@ function userRecords() {
     const f = tournament.bracket.final;
     if (f && f.homeTeam && f.awayTeam) applyGame(f, f.homeTeam.id, f.awayTeam.id);
   }
-  return Object.values(rec).sort((a, b) => {
+
+  const rows = Object.values(rec).sort((a, b) => {
     if (b.w !== a.w) return b.w - a.w;
     if (a.l !== b.l) return a.l - b.l;
+    // Tie-breakers: point differential, then PF
+    const pdA = a.pf - a.pa;
+    const pdB = b.pf - b.pa;
+    if (pdB !== pdA) return pdB - pdA;
+    if (b.pf !== a.pf) return b.pf - a.pf;
     return a.player.localeCompare(b.player);
   });
+
+  // Games back vs first place: ((leaderW - w) + (l - leaderL)) / 2
+  if (rows.length) {
+    const leader = rows[0];
+    for (const r of rows) {
+      r.pd = r.pf - r.pa;
+      r.gb = ((leader.w - r.w) + (r.l - leader.l)) / 2;
+    }
+  }
+  return rows;
 }
 
 function qualifiers(side) {
@@ -2842,6 +2888,12 @@ function renderPool(pool) {
   </div>`;
 }
 
+function formatGB(gb) {
+  if (!gb) return "0";
+  // Keep .5 fractions clean (1.5 not 1.50)
+  return Number.isInteger(gb) ? String(gb) : gb.toFixed(1);
+}
+
 function renderUserRecords() {
   const rows = userRecords();
   if (!tournament) {
@@ -2852,7 +2904,15 @@ function renderUserRecords() {
     <table class="table">
       <thead>
         <tr>
-          <th>Player</th><th>W-L</th><th>Home</th><th>Away</th><th>GP</th>
+          <th>Player</th>
+          <th>W-L</th>
+          <th title="Games back of first place">GB</th>
+          <th>Home</th>
+          <th>Away</th>
+          <th title="Points for (from scored games)">PF</th>
+          <th title="Points against (from scored games)">PA</th>
+          <th title="Point differential">+/-</th>
+          <th>GP</th>
         </tr>
       </thead>
       <tbody>
@@ -2861,15 +2921,19 @@ function renderUserRecords() {
             (r, i) => `<tr class="${i === 0 ? "lead" : ""}">
             <td>${esc(r.player)}</td>
             <td>${r.w}-${r.l}</td>
+            <td>${formatGB(r.gb)}</td>
             <td>${r.hw}-${r.hl}</td>
             <td>${r.aw}-${r.al}</td>
+            <td>${r.pf}</td>
+            <td>${r.pa}</td>
+            <td>${r.pd > 0 ? "+" : ""}${r.pd}</td>
             <td>${r.games}</td>
           </tr>`
           )
           .join("")}
       </tbody>
     </table>
-    <p class="note">Records follow controller assignments. Championship controllers use the top two records.</p>
+    <p class="note">Records follow controller assignments. PF/PA only count games with both scores entered. GB uses the standard standings formula vs first place. Championship controllers use the top two W-L records.</p>
   `;
 }
 
