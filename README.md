@@ -45,11 +45,18 @@ grok                  # iterate with Grok Build
 
 | Path | Purpose |
 |------|---------|
-| `src/index.html` | **Live Grok rebuild** — edit this |
+| `src/index.html` | **Edit this** — source of truth |
+| `docs/index.html` | **GitHub Pages** publish copy (keep in sync when you change the app) |
 | `reference/codex-cfb27-dynasty-tournament.html` | Frozen Codex snapshot |
 | `reference/recreation-prompt.txt` | Original rebuild spec |
 | `reference/post-prompt-features.md` | Features added after that prompt |
 | `AGENTS.md` | Project rules for agents |
+
+After editing `src/index.html`, copy it to Pages before committing:
+
+```bash
+cp src/index.html docs/index.html
+```
 
 ## Origin
 
