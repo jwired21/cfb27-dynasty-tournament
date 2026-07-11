@@ -4,7 +4,13 @@ World Cup–style warmup tournament for a College Football 27 Dynasty with frien
 
 **Clean rebuild** from the Codex product spec (not a copy-paste of the Codex HTML). Logic and UI were rewritten as a Grok-native single file.
 
-## Quick start
+## Play online
+
+**Live site:** https://jwired21.github.io/cfb27-dynasty-tournament/
+
+Works on phone, tablet, or any computer. Tournament data is stored in that browser only — use **Share Code / Import Code** to move a tournament between devices.
+
+## Quick start (local)
 
 ```bash
 cd ~/Documents/Grok/cfb27-dynasty-tournament
